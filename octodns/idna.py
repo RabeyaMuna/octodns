@@ -38,14 +38,22 @@ def idna_encode(name):
 
 
 def idna_decode(name):
-    pieces = name.lower().split('.')
-    if any(p.startswith('xn--') for p in pieces):
+    pieces = name.split('.')
+    if any(p.lower().startswith('xn--') for p in pieces):
         try:
-            # it's idna
-            if name.startswith('*'):
-                # idna.decode doesn't like the *
-                return f'*.{_decode(name[2:])}'
-            return _decode(name)
+            pieces = name.lower().split('.')
+            trailing_dot = pieces[-1] == ''
+            if trailing_dot:
+                pieces = pieces[:-1]
+            if '' in pieces:
+                _decode(name)
+            if pieces[0] == '*':
+                pieces[1:] = [_decode(piece) for piece in pieces[1:]]
+            else:
+                pieces = [_decode(piece) for piece in pieces]
+            if trailing_dot:
+                return '.'.join(pieces) + '.'
+            return '.'.join(pieces)
         except _IDNAError as e:
             raise IdnaError(e)
     # not idna, just return as-is
