@@ -80,6 +80,9 @@ jobs:
         architecture: x64
     - name: CI setup.py
       run: |
+        # `setup.py install` resolves deps with setuptools/easy_install, which ignores
+        # PIP_INDEX_URL; point it at the same date-pinned mirror so it gets the same versions
+        printf '[easy_install]\nindex_url = %s\n' "$PIP_INDEX_URL" > ~/.pydistutils.cfg
         ./script/cibuild-setup-py
 
 # Mirror date must be >= the release date of the newest package pinned in
